@@ -162,8 +162,6 @@
     <string name="sign_out">लॉगआउट करा</string>
     <string name="sign_out_confirm">लॉगआउट करायचे? या उपकरणावरील आपले मसुदे काढले जातील.</string>
     <string name="about">केंद्रसाथी विषयी</string>
-    <string name="about_text">शाळा. शिक्षक. एकत्र.
-आवृत्ती 1.0.0 • महाराष्ट्रासाठी</string>
     <string name="notification_permission">सूचना परवानगी द्या</string>
     <string name="network_error">इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.</string>
     <string name="cold_start">सर्व्हर सुरू होत आहे. कृपया थोडा वेळ प्रतीक्षा करा.</string>
@@ -202,4 +200,17 @@
     <string name="configuration">जोडणी तपशील</string>
     <string name="drag_reorder">धरून प्रश्न हलवा</string>
     <string name="delete_confirm">हा मसुदा काढायचा?</string>
+    <string name="notifications_enabled">सूचना सुरू आहेत</string>
+    <string name="notifications_disabled">सूचना परवानगी आवश्यक आहे</string>
+    <string name="notification_settings">सूचना सेटिंग्ज</string>
+    <string name="test_notification">चाचणी सूचना पाठवा</string>
+    <string name="test_notification_title">सूचना सुरू आहेत!</string>
+    <string name="notification_test_queued">चाचणी सूचना पाठविण्यासाठी नोंद झाली.</string>
+    <string name="notification_registration_error">सूचना नोंदणी पूर्ण झाली नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="about_text">केंद्रसाथी अॅप केंद्रप्रमुख, मुख्याध्यापक आणि शिक्षक यांना जोडण्यासाठी आणि सोप्या पद्धतीने माहितीची देवाणघेवाण करता यावी यासाठी बनवले आहे.</string>
+    <string name="app_version">आवृत्ती : %1$s</string>
+    <string name="app_concept_label">App Concept By</string>
+    <string name="app_concept_name">सुगंध भदाणे (Sugandh Bhadane)</string>
+    <string name="app_concept_role">केंद्रप्रमुख, कुपखेडा, ता. बागलाण, जि. नाशिक</string>
+    <string name="developer_credit">Design and Developer : Vinay Bhadane.</string>
 </resources>

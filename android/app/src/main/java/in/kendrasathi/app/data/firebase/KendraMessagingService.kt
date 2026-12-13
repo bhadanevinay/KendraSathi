@@ -38,12 +38,11 @@ import javax.inject.Inject
         val seen=prefs.getStringSet(uid,emptySet())?:emptySet()
         if(id in seen)return
         if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
-        val manager=getSystemService(NotificationManager::class.java)
-        if(Build.VERSION.SDK_INT>=26)manager.createNotificationChannel(NotificationChannel("kendrasathi_updates",getString(R.string.notifications),NotificationManager.IMPORTANCE_DEFAULT))
+        NotificationChannels.ensure(this)
         val intent=Intent(this,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         data.forEach{(key,value)->intent.putExtra(key,value)}
         val pending=PendingIntent.getActivity(this,id.hashCode(),intent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val notification=NotificationCompat.Builder(this,"kendrasathi_updates").setSmallIcon(R.drawable.ic_notification).setContentTitle(data["title"]?:getString(R.string.app_name)).setContentText(data["body"]?:"").setStyle(NotificationCompat.BigTextStyle().bigText(data["body"])).setContentIntent(pending).setAutoCancel(true).build()
+        val notification=NotificationCompat.Builder(this,NotificationChannels.UPDATES).setSmallIcon(R.drawable.ic_notification).setContentTitle(data["title"]?:getString(R.string.app_name)).setContentText(data["body"]?:"").setStyle(NotificationCompat.BigTextStyle().bigText(data["body"])).setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(pending).setAutoCancel(true).build()
         runCatching{NotificationManagerCompat.from(this).notify(id,0,notification)}.onSuccess{prefs.edit().putStringSet(uid,(seen.toList().takeLast(63)+id).toSet()).apply()}
     }
     override fun onDestroy(){scope.cancel();super.onDestroy()}

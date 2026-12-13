@@ -38,8 +38,9 @@ try {
         $env:FIREBASE_PROJECT_ID = $projectId
         $env:GOOGLE_APPLICATION_CREDENTIALS = $credentialPath
         foreach ($key in @('FIREBASE_PRIVATE_KEY','FIREBASE_CLIENT_EMAIL','FIRESTORE_EMULATOR_HOST','FIREBASE_AUTH_EMULATOR_HOST')) { [Environment]::SetEnvironmentVariable($key,$null,'Process') }
-        $process = Start-Process -FilePath $nodePath -ArgumentList @('dist/server.js') -WorkingDirectory $backendRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeRoot 'local-backend-stdout.log') -RedirectStandardError (Join-Path $runtimeRoot 'local-backend-stderr.log')
+        $process = Start-Process -FilePath $nodePath -ArgumentList @('dist/server.js') -WorkingDirectory $backendRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeRoot "local-backend-$Port-stdout.log") -RedirectStandardError (Join-Path $runtimeRoot "local-backend-$Port-stderr.log")
         [IO.File]::WriteAllText((Join-Path $runtimeRoot 'local-backend.pid'),$process.Id.ToString())
+        [IO.File]::WriteAllText((Join-Path $runtimeRoot 'local-backend.json'),(@{pid=$process.Id;port=$Port;projectId=$projectId}|ConvertTo-Json))
         Write-Output "Started local backend process $($process.Id) for $projectId at http://127.0.0.1:$Port/"
     } finally {
         foreach ($key in $taskEnvironment.Keys) { [Environment]::SetEnvironmentVariable($key,$taskEnvironment[$key],'Process') }

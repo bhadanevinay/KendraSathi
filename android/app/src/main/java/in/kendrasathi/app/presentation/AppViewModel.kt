@@ -94,9 +94,16 @@ data class UiState(
             repo.document("clusters/${m.clusterId}").catch{update{it.copy(error="SERVICE_UNAVAILABLE")}}.collect{c->if(c!=null)update{it.copy(me=it.me.copy(cluster=repo.decode(c)))}}
         }
     }
-    suspend fun registerDevice() {
+    suspend fun registerDevice(strict:Boolean=false) {
         if(auth.uid==null||!auth.configured)return
-        runCatching {val token=FirebaseMessaging.getInstance().token.await();repo.call("devices/register","POST",mapOf("deviceId" to deviceId,"fcmToken" to token,"language" to _state.value.language))}
+        try {val token=FirebaseMessaging.getInstance().token.await();repo.call("devices/register","POST",mapOf("deviceId" to deviceId,"fcmToken" to token,"language" to _state.value.language))}
+        catch(e:CancellationException){throw e}catch(e:Exception){if(strict)throw e}
+    }
+    fun notificationsEnabled(){viewModelScope.launch{registerDevice()}}
+    fun sendTestNotification()=action {
+        registerDevice(true)
+        repo.call("notifications/test","POST",mapOf("deviceId" to deviceId,"requestId" to UUID.randomUUID().toString()))
+        update{it.copy(message="notification_test_queued")}
     }
     fun language(language:String)=action {preferences.language(language);if(auth.uid!=null){repo.call("me/language","PATCH",mapOf("language" to language));registerDevice()}}
     fun signOut(activity:Activity)=action {
@@ -231,7 +238,7 @@ data class UiState(
         if(command=="duplicate") {val f:Form=repo.decode(repo.call("forms/${form.formId}/duplicate","POST"));update{it.copy(builderId=f.formId,builder=FormInput(f.title,f.description,null,f.allSchools,f.schoolIds,f.questions))};fetchSchools();navigation.emit("builder")}
         else {repo.call("forms/${form.formId}"+if(command=="delete")"/draft" else "/$command",if(command=="delete")"DELETE" else "POST");navigation.emit("forms")}
     }
-    fun markRead(n:AppNotification)=action {repo.call("notifications/${n.notificationId}/read","PATCH");if(n.relatedFormId!=null){navigation.emit("open:${n.relatedFormId}:${n.relatedSchoolId?:""}")}else if(_state.value.isHead)navigation.emit("members")}
+    fun markRead(n:AppNotification)=action {repo.call("notifications/${n.notificationId}/read","PATCH");if(n.relatedFormId!=null){navigation.emit("open:${n.relatedFormId}:${n.relatedSchoolId?:""}")}else if(_state.value.isHead&&n.type=="MEMBERSHIP_REQUEST")navigation.emit("members")}
     fun loadNotifications(more:Boolean=false)=action {
         val cursor=if(more)_state.value.cursors["notifications"] else null
         val page:Page<AppNotification> =repo.decode(repo.call("notifications?limit=50"+(cursor?.let{"&after=$it"}?:"")))

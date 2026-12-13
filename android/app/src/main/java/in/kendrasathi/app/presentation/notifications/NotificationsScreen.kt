@@ -21,7 +21,7 @@ import `in`.kendrasathi.app.presentation.components.*
         if(s.notifications.isEmpty())EmptyState(t(R.string.empty_notifications),icon=Icons.Outlined.NotificationsNone)
         s.notifications.forEach{n->PremiumCard(onClick={vm.markRead(n)}){
             Row(verticalAlignment=Alignment.Top){IconTile(when(n.type){"FORM_PUBLISHED"->Icons.Outlined.Description;"SCHOOL_SUBMITTED"->Icons.Outlined.TaskAlt;else->Icons.Outlined.PeopleOutline},if(n.isRead)Muted else Orange);Spacer(Modifier.width(14.dp));Column(Modifier.weight(1f)){
-                Text(t(when(n.type){"FORM_PUBLISHED"->R.string.new_form_notification;"SCHOOL_SUBMITTED"->R.string.response_notification;"MEMBERSHIP_REQUEST"->R.string.request_notification;else->R.string.approval_notification}),style=MaterialTheme.typography.titleMedium)
+                Text(t(when(n.type){"FORM_PUBLISHED"->R.string.new_form_notification;"SCHOOL_SUBMITTED"->R.string.response_notification;"MEMBERSHIP_REQUEST"->R.string.request_notification;"NOTIFICATION_TEST"->R.string.test_notification_title;else->R.string.approval_notification}),style=MaterialTheme.typography.titleMedium)
                 val detail=listOfNotNull(n.messageArguments["title"]?.takeIf{it.isNotBlank()},n.messageArguments["schoolName"]?.takeIf{it.isNotBlank()},n.messageArguments["name"]?.takeIf{it.isNotBlank()}).joinToString(" • ")
                 if(detail.isNotBlank()){Spacer(Modifier.height(6.dp));Text(detail,style=MaterialTheme.typography.bodyMedium,color=Muted)}
                 Spacer(Modifier.height(10.dp));Text(prettyDate(n.createdAt),style=MaterialTheme.typography.labelSmall,color=Muted)

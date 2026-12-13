@@ -58,7 +58,7 @@ Deploy only the Node service using [Render Free](docs/RENDER_DEPLOYMENT.md). No 
 
 ## Deployment status and limits
 
-Read [actual verification results](docs/TESTING.md). The USB build was installed on the user's Motorola and connected to a locally running backend using real Firebase credentials. Authenticated phone requests, Admin Authentication/Firestore access, published Firestore rules and the required live queries/index were verified. Render deployment and real-device FCM delivery remain unverified.
+Read [actual verification results](docs/TESTING.md). The USB build was installed on the user's Motorola and connected to a locally running backend using real Firebase credentials. Authenticated phone requests, Admin Authentication/Firestore access, published Firestore rules, required live queries/index, and real FCM test receipt/display on that phone were verified. Render deployment remains unverified. Profile includes notification permission/channel status and a device-scoped test action; see [notification setup and retry behavior](docs/NOTIFICATIONS.md).
 
 Render Free sleeps. The outbox resumes on service startup and legitimate authenticated API traffic. Immediate background delivery cannot be guaranteed while it is asleep. See [free-tier limits](docs/FREE_TIER_LIMITS.md).
 

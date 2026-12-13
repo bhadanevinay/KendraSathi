@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { rateLimit } from 'express-rate-limit';
 import type { Store } from '../repositories/store.js';
 import { Accounts } from '../services/accounts.js';
 import { Schools } from '../services/schools.js';
 import { Forms } from '../services/forms.js';
-import { membership, now } from '../services/common.js';
-import { requireThat } from '../utils/errors.js';
+import { membership, now, event } from '../services/common.js';
+import { ApiError, requireThat } from '../utils/errors.js';
 import * as schemas from '../validators/schemas.js';
 import { csv } from '../utils/csv.js';
 export function api(store:Store) {
@@ -102,6 +103,16 @@ export function api(store:Store) {
     });res.json({});
   });
   router.delete('/devices/:deviceId',async(req,res)=>{await store.run(async tx=>tx.delete(`users/${req.identity.uid}/devices/${param(req.params.deviceId)}`));res.json({});});
+  router.post('/notifications/test',rateLimit({windowMs:60_000,limit:3,keyGenerator:req=>req.identity.uid,standardHeaders:'draft-8',legacyHeaders:false,handler:(_req,_res,next)=>next(new ApiError(429,'RATE_LIMITED'))}),async(req,res)=>{
+    const input=z.object({deviceId:schemas.id,requestId:z.uuid()}).strict().parse(req.body);
+    const uid=req.identity.uid,eventId=`test-${uid}-${input.requestId}`;
+    await store.run(async tx=>{
+      const m=await membership(tx,uid),device=await tx.get(`users/${uid}/devices/${input.deviceId}`),existing=await tx.get(`notificationOutbox/${eventId}`);
+      requireThat(device?.fcmToken,409,'DEVICE_NOT_REGISTERED');
+      if(!existing)event(tx,eventId,{eventType:'NOTIFICATION_TEST',clusterId:m.clusterId,recipientUid:uid,recipientDeviceId:input.deviceId});
+    });
+    res.status(202).json({notificationId:eventId,status:'QUEUED'});
+  });
   router.get('/notifications',async(req,res)=>{const q=listQuery.parse(req.query),items=await store.list(`users/${req.identity.uid}/notifications`,[],q.limit,q.after);res.json({items,nextCursor:items.length===q.limit?items.at(-1)?.id:null});});
   router.patch('/notifications/:id/read',async(req,res)=>{
     const path=`users/${req.identity.uid}/notifications/${param(req.params.id)}`;

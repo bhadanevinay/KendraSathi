@@ -162,8 +162,6 @@
     <string name="sign_out">Sign out</string>
     <string name="sign_out_confirm">Sign out? Your drafts on this device will be removed.</string>
     <string name="about">About KendraSathi</string>
-    <string name="about_text">Schools. Teachers. Together.
-Version 1.0.0 • Made for Maharashtra</string>
     <string name="notification_permission">Enable notifications</string>
     <string name="network_error">Check your internet connection and try again.</string>
     <string name="cold_start">The server is waking up. Please wait a moment.</string>
@@ -202,4 +200,17 @@ Version 1.0.0 • Made for Maharashtra</string>
     <string name="configuration">Connection details</string>
     <string name="drag_reorder">Hold to reorder question</string>
     <string name="delete_confirm">Delete this draft?</string>
+    <string name="notifications_enabled">Notifications enabled</string>
+    <string name="notifications_disabled">Notification permission required</string>
+    <string name="notification_settings">Notification settings</string>
+    <string name="test_notification">Send test notification</string>
+    <string name="test_notification_title">Notifications are connected!</string>
+    <string name="notification_test_queued">Test notification queued for delivery.</string>
+    <string name="notification_registration_error">Device registration is incomplete. Please try again.</string>
+    <string name="about_text">KendraSathi connects Cluster Heads, Principals and Teachers, making it easy to share and exchange information.</string>
+    <string name="app_version">Version : %1$s</string>
+    <string name="app_concept_label">App Concept By</string>
+    <string name="app_concept_name">सुगंध भदाणे (Sugandh Bhadane)</string>
+    <string name="app_concept_role">Kendrapramukh, Kupkheda, Tal. Baglan, Dist Nashik</string>
+    <string name="developer_credit">Design and Developer : Vinay Bhadane.</string>
 </resources>

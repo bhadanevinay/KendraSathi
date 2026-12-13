@@ -21,7 +21,7 @@ export async function verifyToken(token:string):Promise<Identity> {
   return {uid:decoded.uid,name:decoded.name??'',email:decoded.email??'',picture:decoded.picture??''};
 }
 export const pushSender:PushSender={async send(tokens,data) {
-  const result=await getMessaging().sendEachForMulticast({tokens,data,android:{priority:'high',collapseKey:data.notificationId,ttl:86400_000}});
+  const result=await getMessaging().sendEachForMulticast({tokens,data,android:{priority:'high',ttl:86400_000}});
   const invalid:number[]=[];let retry=false;
   result.responses.forEach((r,i)=>{if(!r.success){if(['messaging/registration-token-not-registered','messaging/invalid-registration-token'].includes(r.error?.code??''))invalid.push(i);else retry=true;}});
   return {invalid,retry};

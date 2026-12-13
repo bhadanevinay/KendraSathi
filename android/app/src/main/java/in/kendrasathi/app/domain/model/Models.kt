@@ -18,3 +18,4 @@ data class Submission(val schoolId:String="",val submittedByName:String="",val s
 data class Assignment(val schoolId:String="",val schoolNameSnapshot:String="",val udiseCodeSnapshot:String="",val status:String="PENDING",val submittedByName:String?=null,val submittedAt:String?=null)
 data class AppNotification(val notificationId:String="",val type:String="",val messageArguments:Map<String,String> = emptyMap(),val relatedFormId:String?=null,val relatedSchoolId:String?=null,val isRead:Boolean=false,val createdAt:String="")
 data class Page<T>(val items:List<T>,val nextCursor:String?=null)
+data class NotificationLink(val formId:String?=null,val schoolId:String?=null,val type:String?=null)

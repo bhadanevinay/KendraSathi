@@ -19,7 +19,7 @@ Firestore daily quotas reset around midnight Pacific time, not Indian midnight. 
 - Counters update on committed administrative events and submissions. An archived school or expired form does not delete submission history. Deadline eligibility is checked using server time even if a stored lifecycle counter still includes an expired active form.
 - Publication is at most roughly 250 form/question/assignment/feed writes plus the counter, audit and outbox event. Recipient fanout adds in-app notifications and progress writes. This bound is a transaction safety limit, not a promise that unlimited daily publications fit Spark.
 - Device registrations avoid writing an unchanged token/language pair. At most three devices are stored per user.
-- Outbox batches are bounded to 10 events and 20 membership recipients per event. Retries are request-driven with backoff; they do not keep Render alive.
+- Outbox batches are bounded to 10 events and 20 membership recipients per event, at most five pages per drain. Startup and authenticated requests trigger dispatch; at most five opportunistic follow-ups use unreferenced timers/backoff while the process is awake. They do not ping or wake Render.
 
 ## Practical limits
 

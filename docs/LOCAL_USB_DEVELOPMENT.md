@@ -46,4 +46,4 @@ Log in on the phone yourself through the Google account chooser. The app sends i
 
 ## Logs and stopping
 
-Logs: `.tools/local-backend-stdout.log` and `.tools/local-backend-stderr.log`. The launcher prints the Node process ID and stores it in `.tools/local-backend.pid`. Stop that specific backend process in Task Manager when finished. Remove the tunnel with `adb -s PHONE_SERIAL reverse --remove tcp:10000` if needed.
+Logs: `.tools/local-backend-PORT-stdout.log` and `.tools/local-backend-PORT-stderr.log`. The launcher prints the Node process ID and stores its PID/port in `.tools/local-backend.json`. Use `-Port 10001` with the matching Android URL/tunnel to run an updated backend alongside an existing session. Stop the specific backend process in Task Manager when finished. Remove the tunnel with `adb -s PHONE_SERIAL reverse --remove tcp:10000` if needed.

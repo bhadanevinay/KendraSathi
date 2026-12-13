@@ -28,7 +28,7 @@ The UI's `QuestionTable` and `QuestionAnswerRow` are shared by preview, filling 
 
 Business transactions write `notificationOutbox/{stableEventId}`. A bounded dispatcher claims a two-minute lease, resolves current authorized recipients, stores one deterministic in-app notification per recipient, sends FCM data messages and checkpoints recipient progress. Transient failures retain durable backoff state. A restarted service can reclaim an expired lease. Stable notification IDs let Android deduplicate push delivery.
 
-Request completion and process startup trigger dispatch. There is no background worker, cron, timer that keeps Render awake, or paid service. This favors durable eventual delivery within the required free architecture; it does not promise immediate delivery during service sleep. No form answers are sent through FCM.
+Request completion and process startup trigger dispatch. Bounded drains continue recipient pages and schedule at most five follow-ups per external trigger using unreferenced timers. There is no cron, uptime ping or paid worker; timers do not wake a sleeping Render service. Pending events resume on startup or legitimate authenticated traffic. Immediate delivery during service sleep is not guaranteed. No form answers are sent through FCM. See [notification dispatch and verification](NOTIFICATIONS.md).
 
 ## Bounds
 

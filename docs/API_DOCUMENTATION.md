@@ -78,6 +78,8 @@ Submission: `{ "requestId": "UUID", "answers": { "q1": 120 } }`. No school/clust
 
 `POST /devices/register` takes `{deviceId,fcmToken,language}`. `DELETE /devices/:deviceId` removes only the caller's device. `GET /notifications`, `PATCH /notifications/:id/read`, and `POST /notifications/read-all` operate only on the caller's records. There is no public send-push or outbox administration endpoint.
 
+`POST /notifications/test` accepts the strict body `{deviceId,requestId}` where `requestId` is a UUID. It requires approved membership and a device registered to the authenticated user. It queues a labeled test only for that device and returns `202 {notificationId,status:"QUEUED"}`; delivery is asynchronous. Repeating the request ID reuses the event. The endpoint allows three calls per minute per user; an unregistered device returns `409 DEVICE_NOT_REGISTERED`.
+
 ## Pagination and errors
 
 List APIs accept `limit` (1–100, default 50) and `after` (last document ID). They return `{items,nextCursor}`; pass the cursor unchanged for the next page. Directory search applies to the current bounded page, so continue paging when looking for additional matches. Firestore listeners show a bounded live window rather than unlimited historical records.
