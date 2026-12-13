@@ -37,7 +37,8 @@ import javax.inject.Singleton
             throw ServiceException(code?:if(e.code()==401)"UNAUTHENTICATED" else "SERVICE_UNAVAILABLE")
         }
     }
-    inline fun <reified T> decode(json:JsonElement):T=gson.fromJson(json,object:TypeToken<T>(){}.type)
+    inline fun <reified T> decode(json:JsonElement):T=gson.fromJson(json,T::class.java)
+    inline fun <reified T> decodePage(json:JsonElement):`in`.kendrasathi.app.domain.model.Page<T> = gson.fromJson(json,TypeToken.getParameterized(`in`.kendrasathi.app.domain.model.Page::class.java,T::class.java).type)
     fun document(path:String)=callbackFlow<JsonObject?> {
         if(!BuildConfig.FIREBASE_CONFIGURED){close();return@callbackFlow}
         val registration=FirebaseFirestore.getInstance().document(path).addSnapshotListener { snapshot,error->

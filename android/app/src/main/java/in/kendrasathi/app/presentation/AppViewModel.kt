@@ -55,7 +55,7 @@ data class UiState(
     private suspend fun runOperation(block:suspend()->Unit) {
         update{it.copy(busy=true,error=null)}
         val slow=viewModelScope.launch{delay(2200);update{it.copy(slow=true)}}
-        try{block()}catch(e:CancellationException){throw e}catch(e:Exception){if(e !is androidx.credentials.exceptions.GetCredentialCancellationException)update{it.copy(error=(e as? ServiceException)?.code?:"NETWORK_ERROR",stage=if(it.stage=="splash")"reconnect" else it.stage)}}
+        try{block()}catch(e:CancellationException){throw e}catch(e:Exception){android.util.Log.w("KendraSathi","Operation failed: ${e::class.java.simpleName}",e);if(e !is androidx.credentials.exceptions.GetCredentialCancellationException)update{it.copy(error=(e as? ServiceException)?.code?:"NETWORK_ERROR",stage=if(it.stage=="splash")"reconnect" else it.stage)}}
         finally{slow.cancel();update{it.copy(busy=false,slow=false)}}
     }
     fun signIn(activity:Activity)=action {auth.signIn(activity);refreshMe();watchMembership();registerDevice()}
@@ -121,19 +121,19 @@ data class UiState(
     private fun encoded(s:String)=java.net.URLEncoder.encode(s,"UTF-8")
     fun directory(district:String,taluka:String,more:Boolean=false)=action {
         val cursor=if(more)_state.value.cursors["directory"] else null
-        val page:Page<Cluster> = repo.decode(repo.call("directory/clusters?district=${encoded(district)}&taluka=${encoded(taluka)}&limit=100"+(cursor?.let{"&after=$it"}?:"")))
+        val page:Page<Cluster> = repo.decodePage(repo.call("directory/clusters?district=${encoded(district)}&taluka=${encoded(taluka)}&limit=100"+(cursor?.let{"&after=$it"}?:"")))
         update{it.copy(directory=(if(more)it.directory else emptyList())+page.items,cursors=it.cursors+("directory" to page.nextCursor))}
     }
     fun directorySchools(clusterId:String,more:Boolean=false)=action {
         val cursor=if(more)_state.value.cursors["directorySchools"] else null
-        val page:Page<School> = repo.decode(repo.call("directory/clusters/$clusterId/schools?limit=100"+(cursor?.let{"&after=$it"}?:"")))
+        val page:Page<School> = repo.decodePage(repo.call("directory/clusters/$clusterId/schools?limit=100"+(cursor?.let{"&after=$it"}?:"")))
         update{it.copy(directorySchools=(if(more)it.directorySchools else emptyList())+page.items,cursors=it.cursors+("directorySchools" to page.nextCursor))}
     }
-    inline fun <reified T> parsePage(data:JsonElement):Page<T> = repo.decode(data)
+    inline fun <reified T> parsePage(data:JsonElement):Page<T> = repo.decodePage(data)
     fun loadSchools(more:Boolean=false)=action{fetchSchools(more)}
     private suspend fun fetchSchools(more:Boolean=false) {
         val c=if(more)_state.value.cursors["schools"] else null
-        val page:Page<School> = repo.decode(repo.call("schools?limit=100"+(c?.let{"&after=$it"}?:"")))
+        val page:Page<School> = repo.decodePage(repo.call("schools?limit=100"+(c?.let{"&after=$it"}?:"")))
         update{it.copy(schools=(if(more)it.schools else emptyList())+page.items,cursors=it.cursors+("schools" to page.nextCursor))}
     }
     fun saveSchool(data:Map<String,String>,schoolId:String?)=action {repo.call("schools"+(schoolId?.let{"/$it"}?:""),if(schoolId==null)"POST" else "PATCH",data);fetchSchools();navigation.emit("back")}
@@ -142,24 +142,24 @@ data class UiState(
     fun loadSchoolHistory(more:Boolean=false)=action {
         val school=_state.value.selectedSchool?:return@action
         val cursor=if(more)_state.value.cursors["schoolHistory"] else null
-        val page:Page<Form> =repo.decode(repo.call("schools/${school.schoolId}/history?limit=50"+(cursor?.let{"&after=$it"}?:"")))
-        val members:Page<Membership> =repo.decode(repo.call("members?schoolId=${school.schoolId}&limit=100"))
+        val page:Page<Form> =repo.decodePage(repo.call("schools/${school.schoolId}/history?limit=50"+(cursor?.let{"&after=$it"}?:"")))
+        val members:Page<Membership> =repo.decodePage(repo.call("members?schoolId=${school.schoolId}&limit=100"))
         update{it.copy(members=members.items,schoolForms=(if(more)it.schoolForms else emptyList())+page.items,cursors=it.cursors+("schoolHistory" to page.nextCursor))}
     }
     fun loadMembers(more:Boolean=false)=action {
         val c=if(more)_state.value.cursors["members"] else null
-        val page:Page<Membership> =repo.decode(repo.call("members?limit=100"+(c?.let{"&after=$it"}?:"")))
+        val page:Page<Membership> =repo.decodePage(repo.call("members?limit=100"+(c?.let{"&after=$it"}?:"")))
         val rc=if(more)_state.value.cursors["requests"] else null
-        val requests:Page<Membership> =repo.decode(repo.call("membership-requests?limit=100"+(rc?.let{"&after=$it"}?:"")))
+        val requests:Page<Membership> =repo.decodePage(repo.call("membership-requests?limit=100"+(rc?.let{"&after=$it"}?:"")))
         update{it.copy(members=((if(more)it.members else emptyList())+page.items).distinctBy{m->m.userId},requests=((if(more)it.requests else emptyList())+requests.items).distinctBy{m->m.requestId},cursors=it.cursors+("members" to page.nextCursor)+("requests" to requests.nextCursor))}
     }
     fun memberAction(m:Membership,action:String)=action {
         val path=if(action=="approve"||action=="reject")"membership-requests/${m.requestId}/$action" else "members/${m.userId}/$action"
-        repo.call(path,"POST");val members:Page<Membership> =repo.decode(repo.call("members?limit=100"));val requests:Page<Membership> =repo.decode(repo.call("membership-requests?limit=100"));update{it.copy(members=members.items,requests=requests.items)}
+        repo.call(path,"POST");val members:Page<Membership> =repo.decodePage(repo.call("members?limit=100"));val requests:Page<Membership> =repo.decodePage(repo.call("membership-requests?limit=100"));update{it.copy(members=members.items,requests=requests.items)}
     }
     fun loadForms(more:Boolean=false)=action {
         val c=if(more)_state.value.cursors["forms"] else null
-        val page:Page<Form> =repo.decode(repo.call("forms?limit=50"+(c?.let{"&after=$it"}?:"")))
+        val page:Page<Form> =repo.decodePage(repo.call("forms?limit=50"+(c?.let{"&after=$it"}?:"")))
         update{it.copy(forms=((if(more)it.forms else emptyList())+page.items).distinctBy{it.formId},cursors=it.cursors+("forms" to page.nextCursor))}
     }
     private fun draftKey(form:Form)="${auth.uid}|${_state.value.me.membership?.schoolId}|${form.formId}|${form.schemaVersion}"
@@ -167,7 +167,7 @@ data class UiState(
         formJob?.cancel();val form:Form=repo.decode(repo.call("forms/$id"));val m=_state.value.me.membership
         var answers=emptyMap<String,JsonElement>();requestId=UUID.randomUUID().toString()
         val draft=drafts.get(draftKey(form))
-        if(draft!=null){answers=repo.gson.fromJson(draft.payload,object:TypeToken<Map<String,JsonElement>>(){}.type);requestId=draft.requestId}
+        if(draft!=null){answers=repo.gson.fromJson(draft.payload,TypeToken.getParameterized(Map::class.java,String::class.java,JsonElement::class.java).type);requestId=draft.requestId}
         update{it.copy(selectedForm=form,answers=answers,submission=null,invalid=emptySet())}
         if(m?.role==Role.CLUSTER_HEAD&&schoolId==null){fetchResponses(id);navigation.emit("responses")}
         else {
@@ -224,7 +224,7 @@ data class UiState(
     fun preview(){val b=_state.value.builder;update{it.copy(selectedForm=Form(title=b.title,description=b.description,questions=b.questions,deadline=b.deadline),answers=emptyMap(),submission=null,invalid=emptySet())};navigation.tryEmit("preview")}
     private suspend fun fetchResponses(id:String,more:Boolean=false) {
         val c=if(more)_state.value.cursors["responses"] else null
-        val page:Page<Assignment> =repo.decode(repo.call("forms/$id/responses?limit=100"+(c?.let{"&after=$it"}?:"")))
+        val page:Page<Assignment> =repo.decodePage(repo.call("forms/$id/responses?limit=100"+(c?.let{"&after=$it"}?:"")))
         update{it.copy(assignments=(if(more)it.assignments else emptyList())+page.items,cursors=it.cursors+("responses" to page.nextCursor))}
     }
     fun loadResponses(more:Boolean=false)=action{_state.value.selectedForm?.let{fetchResponses(it.formId,more)}}
@@ -241,7 +241,7 @@ data class UiState(
     fun markRead(n:AppNotification)=action {repo.call("notifications/${n.notificationId}/read","PATCH");if(n.relatedFormId!=null){navigation.emit("open:${n.relatedFormId}:${n.relatedSchoolId?:""}")}else if(_state.value.isHead&&n.type=="MEMBERSHIP_REQUEST")navigation.emit("members")}
     fun loadNotifications(more:Boolean=false)=action {
         val cursor=if(more)_state.value.cursors["notifications"] else null
-        val page:Page<AppNotification> =repo.decode(repo.call("notifications?limit=50"+(cursor?.let{"&after=$it"}?:"")))
+        val page:Page<AppNotification> =repo.decodePage(repo.call("notifications?limit=50"+(cursor?.let{"&after=$it"}?:"")))
         update{it.copy(notifications=(it.notifications+page.items).distinctBy{n->n.notificationId}.sortedByDescending{n->n.createdAt},cursors=it.cursors+("notifications" to page.nextCursor))}
     }
     fun markAllRead()=action{repo.call("notifications/read-all","POST")}

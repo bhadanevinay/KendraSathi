@@ -1,4 +1,7 @@
 -keep class in.kendrasathi.app.domain.model.** { *; }
+-keep class in.kendrasathi.app.presentation.onboarding.LocationEntry { *; }
 -keep class in.kendrasathi.app.core.network.Envelope { *; }
 -keep class in.kendrasathi.app.core.network.ApiError { *; }
--keepattributes Signature,InnerClasses,EnclosingMethod
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
