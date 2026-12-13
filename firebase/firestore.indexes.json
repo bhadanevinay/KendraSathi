@@ -1,0 +1,16 @@
+{
+  "indexes": [
+    {"collectionGroup":"forms","queryScope":"COLLECTION","fields":[{"fieldPath":"clusterId","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]},
+    {"collectionGroup":"clusterDirectory","queryScope":"COLLECTION","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"district","order":"ASCENDING"},{"fieldPath":"taluka","order":"ASCENDING"}]},
+    {"collectionGroup":"schoolDirectory","queryScope":"COLLECTION","fields":[{"fieldPath":"clusterId","order":"ASCENDING"},{"fieldPath":"status","order":"ASCENDING"}]},
+    {"collectionGroup":"schools","queryScope":"COLLECTION","fields":[{"fieldPath":"clusterId","order":"ASCENDING"},{"fieldPath":"status","order":"ASCENDING"}]},
+    {"collectionGroup":"memberships","queryScope":"COLLECTION","fields":[{"fieldPath":"clusterId","order":"ASCENDING"},{"fieldPath":"status","order":"ASCENDING"}]},
+    {"collectionGroup":"memberships","queryScope":"COLLECTION","fields":[{"fieldPath":"clusterId","order":"ASCENDING"},{"fieldPath":"schoolId","order":"ASCENDING"},{"fieldPath":"status","order":"ASCENDING"}]},
+    {"collectionGroup":"membershipRequests","queryScope":"COLLECTION","fields":[{"fieldPath":"clusterId","order":"ASCENDING"},{"fieldPath":"status","order":"ASCENDING"}]}
+  ],
+  "fieldOverrides": [
+    {"collectionGroup":"forms","fieldPath":"questions","indexes":[]},
+    {"collectionGroup":"submissions","fieldPath":"answers","indexes":[]},
+    {"collectionGroup":"devices","fieldPath":"fcmToken","indexes":[]}
+  ]
+}

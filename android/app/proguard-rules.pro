@@ -1,0 +1,4 @@
+-keep class in.kendrasathi.app.domain.model.** { *; }
+-keep class in.kendrasathi.app.core.network.Envelope { *; }
+-keep class in.kendrasathi.app.core.network.ApiError { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod

@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function member() { return get(/databases/$(database)/documents/memberships/$(request.auth.uid)).data; }
+    function approved() {
+      return signedIn() && member().status == 'APPROVED'
+        && get(/databases/$(database)/documents/clusters/$(member().clusterId)).data.status == 'ACTIVE'
+        && (member().schoolId == null || get(/databases/$(database)/documents/schools/$(member().schoolId)).data.status == 'ACTIVE');
+    }
+    function head(clusterId) {
+      return approved() && member().role == 'CLUSTER_HEAD' && member().clusterId == clusterId
+        && get(/databases/$(database)/documents/clusters/$(clusterId)).data.ownerUid == request.auth.uid;
+    }
+    function school(schoolId) { return approved() && member().schoolId == schoolId; }
+    function formAccess(formId) {
+      let f = get(/databases/$(database)/documents/forms/$(formId)).data;
+      return head(f.clusterId) || (approved() && member().clusterId == f.clusterId
+        && f.status in ['ACTIVE', 'COMPLETED', 'CLOSED']
+        && exists(/databases/$(database)/documents/forms/$(formId)/assignments/$(member().schoolId)));
+    }
+    match /users/{uid} {
+      allow read: if own(uid);
+      match /notifications/{id} { allow read: if own(uid); }
+      match /devices/{id} { allow read, write: if false; }
+    }
+    match /memberships/{uid} { allow read: if own(uid) || head(resource.data.clusterId); }
+    match /membershipRequests/{id} { allow read: if own(resource.data.userId) || head(resource.data.clusterId); }
+    match /clusters/{clusterId} { allow read: if approved() && member().clusterId == clusterId; }
+    match /schools/{schoolId} {
+      allow read: if head(resource.data.clusterId) || school(schoolId);
+      match /assignedForms/{formId} { allow read: if school(schoolId) || head(get(/databases/$(database)/documents/schools/$(schoolId)).data.clusterId); }
+    }
+    match /forms/{formId} {
+      // Cluster heads query by clusterId; respondents listen to their school feed and get individual forms.
+      allow get: if head(resource.data.clusterId) || formAccess(formId);
+      allow list: if head(resource.data.clusterId);
+      match /questions/{id} { allow read: if formAccess(formId); }
+      match /assignments/{schoolId} {
+        allow read: if head(get(/databases/$(database)/documents/forms/$(formId)).data.clusterId) || (school(schoolId) && formAccess(formId));
+      }
+      match /submissions/{schoolId} {
+        allow read: if head(get(/databases/$(database)/documents/forms/$(formId)).data.clusterId) || (school(schoolId) && formAccess(formId));
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
