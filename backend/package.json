@@ -11,7 +11,7 @@
     "start": "node dist/server.js",
     "start:local": "node --env-file-if-exists=.env dist/server.js",
     "dev": "tsx watch src/server.ts",
-    "test": "tsx --test tests/domain.test.ts tests/outbox.test.ts",
+    "test": "tsx --test tests/domain.test.ts tests/outbox.test.ts tests/export.test.ts",
     "test:emulator": "firebase emulators:exec --project demo-kendrasathi --config ../firebase/firebase.json --only firestore \"tsx --test tests/emulator.test.ts tests/rules.test.ts\""
   },
   "dependencies": {

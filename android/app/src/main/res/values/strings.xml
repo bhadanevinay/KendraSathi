@@ -149,7 +149,8 @@
     <string name="already_submitted">आपल्या शाळेची माहिती यापूर्वीच सादर करण्यात आली आहे.</string>
     <string name="preview_note">पूर्वावलोकन • उत्तरे सादर होणार नाहीत</string>
     <string name="completion">पूर्ण झाले</string>
-    <string name="export">CSV डाउनलोड करा</string>
+    <string name="export">Excel डाउनलोड करा</string>
+    <string name="download_pdf">PDF (लँडस्केप) डाउनलोड करा</string>
     <string name="share">सामायिक करा</string>
     <string name="close_form">फॉर्म बंद करा</string>
     <string name="close_confirm">फॉर्म बंद करायचा? यानंतर नवीन प्रतिसाद स्वीकारले जाणार नाहीत.</string>
@@ -189,7 +190,7 @@
     <string name="go_home">मुख्यपृष्ठावर जा</string>
     <string name="local_draft">मसुदा या उपकरणावर जतन झाला.</string>
     <string name="form_saved">माहितीचा मसुदा सर्व्हरवर जतन झाला.</string>
-    <string name="export_saved">CSV फाइल जतन झाली.</string>
+    <string name="export_saved">अहवाल फाइल जतन झाली.</string>
     <string name="optional">ऐच्छिक</string>
     <string name="school_count">शाळा</string>
     <string name="form_count">फॉर्म</string>

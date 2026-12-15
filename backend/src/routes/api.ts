@@ -9,10 +9,12 @@ import { membership, now, event } from '../services/common.js';
 import { ApiError, requireThat } from '../utils/errors.js';
 import * as schemas from '../validators/schemas.js';
 import { csv } from '../utils/csv.js';
+import { xlsx } from '../utils/xlsx.js';
 export function api(store:Store) {
   const router=Router(),accounts=new Accounts(store),schools=new Schools(store),forms=new Forms(store);
   const param=(value:unknown)=>schemas.id.parse(value);
   const listQuery=z.object({after:schemas.id.optional(),limit:z.coerce.number().int().min(1).max(100).default(50),search:z.string().max(100).default(''),district:z.string().max(80).optional(),taluka:z.string().max(80).optional()});
+  const exportQuery=z.object({format:z.enum(['xlsx','csv']).default('xlsx'),lang:z.enum(['mr','en']).optional()});
   const headFilters=(clusterId:string)=>[{field:'clusterId',op:'==' as const,value:clusterId}];
   router.get('/me',async(req,res)=>res.json(await accounts.me(req.identity)));
   router.patch('/me/profile',async(req,res)=>{
@@ -81,12 +83,19 @@ export function api(store:Store) {
   router.post('/forms/:formId/submit',async(req,res)=>{const input=schemas.submissionInput.parse(req.body);res.json(await forms.submit(req.identity.uid,param(req.params.formId),input.requestId,input.answers));});
   router.get('/forms/:formId/responses',async(req,res)=>{
     const formId=param(req.params.formId);await forms.accessible(store,req.identity.uid,formId,true);const q=listQuery.parse(req.query);
-    const items=await store.list(`forms/${formId}/assignments`,[],q.limit,q.after);res.json({items,nextCursor:items.length===q.limit?items.at(-1)?.id:null});
+    const [items,submissions]=await Promise.all([store.list(`forms/${formId}/assignments`,[],q.limit,q.after),store.list(`forms/${formId}/submissions`,[],100)]);
+    const bySchool=new Map(submissions.map(s=>[s.schoolId,s]));
+    const enriched=items.map(a=>{const s=bySchool.get(a.schoolId);return s?{...a,submittedByRole:s.submittedByRole??null,answers:s.answers??{}}:a;});
+    res.json({items:enriched,nextCursor:items.length===q.limit?items.at(-1)?.id:null});
   });
   router.get('/forms/:formId/responses/:schoolId',async(req,res)=>res.json(await forms.response(req.identity.uid,param(req.params.formId),param(req.params.schoolId))));
   router.get('/forms/:formId/export',async(req,res)=>{
     const formId=param(req.params.formId),{form}=await forms.accessible(store,req.identity.uid,formId,true);
-    res.type('text/csv; charset=utf-8').set('Content-Disposition',`attachment; filename="KendraSathi-${formId}.csv"`).send(csv(form,await store.list(`forms/${formId}/submissions`,[],100)));
+    const q=exportQuery.parse(req.query);
+    const [assignments,submissions,user]=await Promise.all([store.list(`forms/${formId}/assignments`,[],100),store.list(`forms/${formId}/submissions`,[],100),store.get(`users/${req.identity.uid}`)]);
+    const lang=(q.lang??(user?.preferredLanguage==='en'?'en':'mr')) as 'mr'|'en';
+    if(q.format==='csv'){res.type('text/csv; charset=utf-8').set('Content-Disposition',`attachment; filename="KendraSathi-${formId}.csv"`).send(csv(form,submissions));return;}
+    res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').set('Content-Disposition',`attachment; filename="KendraSathi-${formId}.xlsx"`).send(xlsx(form,assignments,submissions,lang));
   });
   router.get('/dashboard',async(req,res)=>{
     const m=await membership(store,req.identity.uid),cluster=await store.get(`clusters/${m.clusterId}`);

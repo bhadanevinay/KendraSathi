@@ -31,7 +31,7 @@ data class UiState(
     val forms:List<Form> = emptyList(),val liveForms:List<Form> = emptyList(),val schools:List<School> = emptyList(),val members:List<Membership> = emptyList(),val requests:List<Membership> = emptyList(),val notifications:List<AppNotification> = emptyList(),val schoolForms:List<Form> = emptyList(),
     val directory:List<Cluster> = emptyList(),val directorySchools:List<School> = emptyList(),val selectedForm:Form?=null,val selectedSchool:School?=null,
     val answers:Map<String,JsonElement> = emptyMap(),val submission:Submission?=null,val assignments:List<Assignment> = emptyList(),val builder:FormInput=FormInput(),val builderId:String?=null,
-    val cursors:Map<String,String?> = emptyMap(),val schoolStats:Map<String,Int> = emptyMap(),val invalid:Set<String> = emptySet(),val onboarding:String?=null,val exportedUri:String?=null
+    val cursors:Map<String,String?> = emptyMap(),val schoolStats:Map<String,Int> = emptyMap(),val invalid:Set<String> = emptySet(),val onboarding:String?=null,val submissions:Map<String,Submission> = emptyMap(),val exportedUri:String?=null,val exportedMime:String?=null
 ) {val isHead get()=me.membership?.role==Role.CLUSTER_HEAD}
 
 @HiltViewModel class AppViewModel @Inject constructor(
@@ -168,8 +168,9 @@ data class UiState(
         var answers=emptyMap<String,JsonElement>();requestId=UUID.randomUUID().toString()
         val draft=drafts.get(draftKey(form))
         if(draft!=null){answers=repo.gson.fromJson(draft.payload,TypeToken.getParameterized(Map::class.java,String::class.java,JsonElement::class.java).type);requestId=draft.requestId}
-        update{it.copy(selectedForm=form,answers=answers,submission=null,invalid=emptySet())}
-        if(m?.role==Role.CLUSTER_HEAD&&schoolId==null){fetchResponses(id);navigation.emit("responses")}
+        val isHeadResponses=m?.role==Role.CLUSTER_HEAD&&schoolId==null
+        update{it.copy(selectedForm=form,answers=answers,submission=null,invalid=emptySet(),assignments=if(isHeadResponses)emptyList() else it.assignments,submissions=if(isHeadResponses)emptyMap() else it.submissions,exportedUri=if(isHeadResponses)null else it.exportedUri,exportedMime=if(isHeadResponses)null else it.exportedMime)}
+        if(isHeadResponses){fetchResponses(id);navigation.emit("responses")}
         else {
             val sid=schoolId?:m?.schoolId
             val result=runCatching{repo.call("forms/$id/responses/$sid")}
@@ -225,12 +226,18 @@ data class UiState(
     private suspend fun fetchResponses(id:String,more:Boolean=false) {
         val c=if(more)_state.value.cursors["responses"] else null
         val page:Page<Assignment> =repo.decodePage(repo.call("forms/$id/responses?limit=100"+(c?.let{"&after=$it"}?:"")))
-        update{it.copy(assignments=(if(more)it.assignments else emptyList())+page.items,cursors=it.cursors+("responses" to page.nextCursor))}
+        val pageSubs=page.items.mapNotNull{item->item.answers?.let{ans->item.schoolId to Submission(item.schoolId,item.submittedByName?:"",item.submittedByRole?:"",item.submittedAt?:"",ans)}}.toMap()
+        update{it.copy(assignments=(if(more)it.assignments else emptyList())+page.items,submissions=it.submissions+pageSubs,cursors=it.cursors+("responses" to page.nextCursor))}
+    }
+    private suspend fun ensureAllResponses(formId:String) {
+        if(_state.value.assignments.isEmpty())fetchResponses(formId,false)
+        while(_state.value.cursors["responses"]!=null)fetchResponses(formId,true)
     }
     fun loadResponses(more:Boolean=false)=action{_state.value.selectedForm?.let{fetchResponses(it.formId,more)}}
     fun watchResponses(formId:String){
         stopResponses()
         responseJobs+=viewModelScope.launch{repo.collection("forms/$formId/assignments",maxLimit=100).catch{update{it.copy(error="SERVICE_UNAVAILABLE")}}.collect{values->update{it.copy(assignments=values.map{v->repo.decode<Assignment>(v)})}}}
+        responseJobs+=viewModelScope.launch{repo.collection("forms/$formId/submissions",maxLimit=100).catch{update{it.copy(error="SERVICE_UNAVAILABLE")}}.collect{values->val map=values.map{v->repo.decode<Submission>(v)}.associateBy{it.schoolId};update{it.copy(submissions=it.submissions+map)}}}
         responseJobs+=viewModelScope.launch{repo.document("forms/$formId").catch{update{it.copy(error="SERVICE_UNAVAILABLE")}}.collect{value->if(value!=null)update{it.copy(selectedForm=repo.decode(value))}}}
     }
     fun stopResponses(){responseJobs.forEach{it.cancel()};responseJobs.clear()}
@@ -245,8 +252,17 @@ data class UiState(
         update{it.copy(notifications=(it.notifications+page.items).distinctBy{n->n.notificationId}.sortedByDescending{n->n.createdAt},cursors=it.cursors+("notifications" to page.nextCursor))}
     }
     fun markAllRead()=action{repo.call("notifications/read-all","POST")}
-    fun export(uri:android.net.Uri,formId:String)=action {
-        withContext(Dispatchers.IO){repo.api.export("api/v1/forms/$formId/export").use{body->context.contentResolver.openOutputStream(uri)?.use{out->body.byteStream().use{it.copyTo(out)}}?:throw ServiceException("SERVICE_UNAVAILABLE")}}
-        update{it.copy(message="export_saved",exportedUri=uri.toString())}
+    fun exportExcel(uri:android.net.Uri,formId:String)=action {
+        val lang=_state.value.language
+        withContext(Dispatchers.IO){repo.api.export("api/v1/forms/$formId/export?format=xlsx&lang=$lang").use{body->context.contentResolver.openOutputStream(uri)?.use{out->body.byteStream().use{it.copyTo(out)}}?:throw ServiceException("SERVICE_UNAVAILABLE")}}
+        update{it.copy(message="export_saved",exportedUri=uri.toString(),exportedMime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+    }
+    fun exportPdf(uri:android.net.Uri,formId:String)=action {
+        ensureAllResponses(formId)
+        val s=_state.value
+        val form=s.selectedForm?:repo.decode<Form>(repo.call("forms/$formId"))
+        val sheet=`in`.kendrasathi.app.presentation.forms.buildResponseSheet(form,s.assignments,s.submissions,s.language)
+        withContext(Dispatchers.IO){context.contentResolver.openOutputStream(uri)?.use{out->`in`.kendrasathi.app.presentation.forms.ResponsePdfExporter.write(context,sheet,out)}?:throw ServiceException("SERVICE_UNAVAILABLE")}
+        update{it.copy(message="export_saved",exportedUri=uri.toString(),exportedMime="application/pdf")}
     }
 }

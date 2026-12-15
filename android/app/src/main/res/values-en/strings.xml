@@ -149,7 +149,8 @@
     <string name="already_submitted">Your school has already submitted this form.</string>
     <string name="preview_note">Preview • Answers will not be submitted</string>
     <string name="completion">complete</string>
-    <string name="export">Export CSV</string>
+    <string name="export">Download Excel (.xlsx)</string>
+    <string name="download_pdf">Download PDF (Landscape)</string>
     <string name="share">Share</string>
     <string name="close_form">Close form</string>
     <string name="close_confirm">Close this form? New responses will no longer be accepted.</string>
@@ -189,7 +190,7 @@
     <string name="go_home">Go to dashboard</string>
     <string name="local_draft">Draft saved on this device.</string>
     <string name="form_saved">Form draft saved to the server.</string>
-    <string name="export_saved">CSV file saved.</string>
+    <string name="export_saved">Report file saved.</string>
     <string name="optional">Optional</string>
     <string name="school_count">schools</string>
     <string name="form_count">forms</string>

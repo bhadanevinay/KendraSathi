@@ -49,9 +49,9 @@ Only the owning Cluster Head manages schools/members. A school read/history read
 | POST | `/forms/:formId/duplicate` | Owner, new draft |
 | POST | `/forms/:formId/close` | Owner |
 | POST | `/forms/:formId/submit` | Approved Teacher/Principal of assigned active school |
-| GET | `/forms/:formId/responses` | Owner assignment/status list |
+| GET | `/forms/:formId/responses` | Owner assignment/status list enriched with submission role and answers |
 | GET | `/forms/:formId/responses/:schoolId` | Owner or that school's approved members |
-| GET | `/forms/:formId/export` | Owner; UTF-8 BOM CSV |
+| GET | `/forms/:formId/export` | Owner; Excel (`.xlsx`, default) with `?format=xlsx\|csv&lang=mr\|en` |
 
 Draft body:
 
