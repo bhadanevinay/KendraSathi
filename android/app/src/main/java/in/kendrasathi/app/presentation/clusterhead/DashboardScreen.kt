@@ -26,8 +26,16 @@ import `in`.kendrasathi.app.presentation.components.*
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp))) {
             GradientArtwork(Modifier.matchParentSize())
             Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(22.dp)) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Surface(shape=CircleShape,color=Color.White.copy(.23f)){Text(roleName(s.me.membership!!.role),Modifier.padding(horizontal=12.dp,vertical=6.dp),style=MaterialTheme.typography.labelSmall,color=Color.White)};Spacer(Modifier.weight(1f));Avatar(s.me.profile.fullName,s.me.profile.photoUrl,42.dp)}
-                Column{Text(t(R.string.greeting),style=MaterialTheme.typography.bodyLarge,color=Color.White.copy(.86f));Text(s.me.profile.fullName,style=MaterialTheme.typography.headlineLarge,color=Color.White);Spacer(Modifier.height(4.dp));Text(if(s.isHead)s.me.cluster?.clusterName?:""else s.me.school?.schoolName?:"",style=MaterialTheme.typography.bodyMedium,color=Color.White.copy(.92f))}
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)){
+                    PassportPhoto(s.me.profile.fullName,s.me.profile.photoUrl,width=92.dp,height=114.dp){navigate("profile")}
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        s.me.membership?.role?.let{role->Surface(shape=CircleShape,color=Color.White.copy(.23f)){Text(roleName(role),Modifier.padding(horizontal=12.dp,vertical=5.dp),style=MaterialTheme.typography.labelSmall,color=Color.White)}}
+                        Spacer(Modifier.height(4.dp))
+                        Text(t(R.string.greeting),style=MaterialTheme.typography.bodyMedium,color=Color.White.copy(.88f))
+                        Text(s.me.profile.fullName,style=MaterialTheme.typography.headlineSmall,color=Color.White)
+                        Text(if(s.isHead)s.me.cluster?.clusterName?:""else s.me.school?.schoolName?:"",style=MaterialTheme.typography.bodyMedium,color=Color.White.copy(.92f))
+                    }
+                }
                 if(s.isHead&&(s.me.cluster?.pendingMemberCount?:0)>0)Surface(Modifier.fillMaxWidth().clickable{navigate("members")},shape=CircleShape,color=Color.White.copy(.64f)){
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){Icon(Icons.Outlined.PersonAdd,null,tint=Charcoal);Spacer(Modifier.width(10.dp));Text("${s.me.cluster?.pendingMemberCount} · ${t(R.string.request_banner)}",Modifier.weight(1f),style=MaterialTheme.typography.bodySmall);Icon(Icons.AutoMirrored.Outlined.ArrowForward,null,Modifier.size(16.dp))}
                 }

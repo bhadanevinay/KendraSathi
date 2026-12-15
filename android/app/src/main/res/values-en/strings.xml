@@ -165,6 +165,8 @@
     <string name="about">About KendraSathi</string>
     <string name="notification_permission">Enable notifications</string>
     <string name="network_error">Check your internet connection and try again.</string>
+    <string name="loading_title">Please wait…</string>
+    <string name="loading_subtitle">Loading your workspace</string>
     <string name="cold_start">The server is waking up. Please wait a moment.</string>
     <string name="service_error">The service is temporarily unavailable. Please try again shortly.</string>
     <string name="permission_error">You do not have permission to view this information.</string>

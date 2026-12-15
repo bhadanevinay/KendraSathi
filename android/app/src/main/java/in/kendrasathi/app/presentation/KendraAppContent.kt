@@ -2,12 +2,10 @@ package `in`.kendrasathi.app.presentation
 
 import android.app.Activity
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import `in`.kendrasathi.app.R
@@ -51,9 +49,7 @@ import kotlinx.coroutines.flow.first
                 "dashboard"->DashboardNavigation(s,vm,activity,nav)
                 else->Column(Modifier.align(Alignment.Center).padding(28.dp)){EmptyState(t(R.string.network_error));PrimaryButton(t(R.string.retry),{vm.reconnect()})}
             }
-            if(s.busy)Surface(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp),shape=RoundedCornerShape(20.dp),shadowElevation=6.dp,color=Color.White){
-                Row(Modifier.padding(horizontal=18.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically){CircularProgressIndicator(Modifier.size(22.dp),strokeWidth=2.dp,color=Orange);if(s.slow){Spacer(Modifier.width(12.dp));Text(t(R.string.cold_start),style=MaterialTheme.typography.bodySmall)}}
-            }
+            FullScreenLoadingOverlay(visible=s.busy&&(s.stage!="splash"||s.slow),slow=s.slow)
             s.message?.let{message->
                 val id=when(message){"local_draft"->R.string.local_draft;"form_saved"->R.string.form_saved;"export_saved"->R.string.export_saved;"notification_test_queued"->R.string.notification_test_queued;else->R.string.submitted_success}
                 LaunchedEffect(message){delay(3200);vm.clearMessage()}

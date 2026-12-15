@@ -165,6 +165,8 @@
     <string name="about">केंद्रसाथी विषयी</string>
     <string name="notification_permission">सूचना परवानगी द्या</string>
     <string name="network_error">इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.</string>
+    <string name="loading_title">कृपया प्रतीक्षा करा…</string>
+    <string name="loading_subtitle">माहिती लोड होत आहे</string>
     <string name="cold_start">सर्व्हर सुरू होत आहे. कृपया थोडा वेळ प्रतीक्षा करा.</string>
     <string name="service_error">सेवा सध्या उपलब्ध नाही. कृपया काही वेळाने पुन्हा प्रयत्न करा.</string>
     <string name="permission_error">ही माहिती पाहण्याची आपल्याला परवानगी नाही.</string>

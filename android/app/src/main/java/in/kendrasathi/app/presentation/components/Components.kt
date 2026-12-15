@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,8 +59,27 @@ import java.util.Locale
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(title,Modifier.weight(1f),style=MaterialTheme.typography.titleLarge);if(action!=null)TextButton(onAction){Text(action,color=Muted,style=MaterialTheme.typography.labelMedium)}}
 }
 @Composable fun Pill(text:String,color:Color=Orange) {Surface(shape=CircleShape,color=color.copy(alpha=.13f)){Text(text,Modifier.padding(horizontal=12.dp,vertical=5.dp),style=MaterialTheme.typography.labelSmall,color=color)}}
+private fun resolvedPhotoUrl(url:String):String=if(url.contains("googleusercontent.com")&&url.contains("=s96-c"))url.replace("=s96-c","=s400-c") else url
 @Composable fun Avatar(name:String,url:String="",size:Dp=44.dp) {
-    Box(Modifier.size(size).clip(CircleShape).background(Peach),contentAlignment=Alignment.Center){if(url.isNotBlank())AsyncImage(url,name,Modifier.fillMaxSize())else Text(name.take(1).ifBlank{"क"},style=MaterialTheme.typography.titleLarge,color=Charcoal)}
+    val hdUrl=remember(url){resolvedPhotoUrl(url)}
+    var failed by remember(hdUrl){mutableStateOf(false)}
+    Box(Modifier.size(size).clip(CircleShape).background(Peach),contentAlignment=Alignment.Center){if(hdUrl.isNotBlank()&&!failed)AsyncImage(hdUrl,name,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,onError={failed=true})else Text(name.take(1).ifBlank{"क"},style=MaterialTheme.typography.titleLarge,color=Charcoal)}
+}
+@Composable fun PassportPhoto(name:String,url:String="",width:Dp=92.dp,height:Dp=114.dp,onClick:(()->Unit)?=null) {
+    val hdUrl=remember(url){resolvedPhotoUrl(url)}
+    var failed by remember(hdUrl){mutableStateOf(false)}
+    Surface(modifier=Modifier.size(width,height).let{if(onClick!=null)it.clickable(onClick=onClick)else it},shape=RoundedCornerShape(14.dp),color=Color.White,shadowElevation=8.dp,border=BorderStroke(3.dp,Color.White)) {
+        Box(Modifier.fillMaxSize().padding(2.dp).clip(RoundedCornerShape(11.dp)).background(Peach),contentAlignment=Alignment.Center) {
+            if(hdUrl.isNotBlank()&&!failed){
+                AsyncImage(model=hdUrl,contentDescription=name,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop,onError={failed=true})
+            } else {
+                Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                    Icon(Icons.Outlined.Person,name,Modifier.size(width*.44f),tint=Orange)
+                    if(name.isNotBlank())Text(name.take(1),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=Charcoal)
+                }
+            }
+        }
+    }
 }
 @Composable fun IconTile(icon:ImageVector,color:Color=Orange,size:Dp=48.dp) {Box(Modifier.size(size).background(color.copy(alpha=.10f),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(size*.47f),tint=color)}}
 @Composable fun EmptyState(title:String,subtitle:String?=null,icon:ImageVector=Icons.Outlined.Inbox) {
